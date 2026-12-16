@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11192e">
+  <meta name="description" content="Descubra qual lado do ônibus tende a pegar menos sol em Contagem e Belo Horizonte.">
+  <title>Sol no Busão</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap masthead">
+      <a class="brand" href="./"><canvas class="brand-sun" id="brand-sun" width="14" height="14" aria-hidden="true"></canvas> Sol no Busão</a>
+      <span class="region">Contagem e Belo Horizonte</span>
+      <button class="install-button" id="install-app" type="button" aria-controls="install-help" hidden>Instalar app</button>
+    </div>
+    <p class="wrap install-help" id="install-help" role="status" hidden></p>
+  </header>
+  <main class="wrap">
+    <section class="intro"><h1>Qual janela pega menos sol?</h1></section>
+    <div class="layout">
+      <section class="panel setup" aria-labelledby="trip-title">
+        <div class="trip-heading">
+          <h2 id="trip-title">Sua viagem</h2>
+          <div class="line-shortcuts" role="group" aria-label="Atalhos de linha">
+            <button type="button" data-line-shortcut="307A" aria-pressed="false" disabled>307A</button>
+            <button type="button" data-line-shortcut="307B" aria-pressed="false" disabled>307B</button>
+          </div>
+        </div>
+        <div class="favorite-shortcuts" role="group" aria-label="Trajetos da linha 7710">
+          <button type="button" data-favorite-direction="ida" aria-pressed="false" disabled>7710 Ida</button>
+          <button type="button" data-favorite-direction="volta" aria-pressed="false" disabled>7710 Volta</button>
+        </div>
+        <form id="trip">
+          <div class="bus-fields">
+            <label>Rede<select id="network" required></select></label>
+            <label>Linha<select id="line" required></select></label>
+            <label>Sentido<select id="variant" required></select></label>
+          </div>
+          <div class="stops" role="group" aria-label="Paradas da viagem">
+            <details class="stop-picker" id="from" name="stop-picker">
+              <summary aria-labelledby="from-label from-choice">
+                <span class="stop-text">
+                  <span class="stop-label" id="from-label">Embarque</span>
+                  <span class="stop-choice" id="from-choice">Escolha uma parada</span>
+                </span>
+              </summary>
+              <div class="stop-menu">
+                <input type="search" aria-label="Buscar parada de embarque" placeholder="Nome da parada ou rua" autocomplete="off">
+                <p class="no-stops" hidden>Nenhuma parada encontrada.</p>
+                <ul aria-label="Paradas de embarque"></ul>
+              </div>
+            </details>
+            <details class="stop-picker" id="to" name="stop-picker">
+              <summary aria-labelledby="to-label to-choice">
+                <span class="stop-text">
+                  <span class="stop-label" id="to-label">Desembarque</span>
+                  <span class="stop-choice" id="to-choice">Escolha uma parada</span>
+                </span>
+              </summary>
+              <div class="stop-menu">
+                <input type="search" aria-label="Buscar parada de desembarque" placeholder="Nome da parada ou rua" autocomplete="off">
+                <p class="no-stops" hidden>Nenhuma parada encontrada.</p>
+                <ul aria-label="Paradas de desembarque"></ul>
+              </div>
+            </details>
+          </div>
+          <div id="favorite-edit" class="favorite-edit" hidden>
+            <button type="button" id="save-favorite">Salvar viagem</button>
+            <span id="favorite-status" role="status"></span>
+          </div>
+          <div class="fields"><label>Data<input id="date" type="date" required></label><label>Hora do embarque<input id="time" type="time" required></label></div>
+          <div class="trip-actions" id="form-time-actions">
+            <div class="time-actions" id="time-actions" role="group" aria-label="Atalhos de horário">
+              <button type="button" id="depart-now" disabled>Agora</button>
+              <button type="button" id="depart-later" disabled>+15 min</button>
+            </div>
+            <button type="submit" id="submit" disabled>Calcular lado do sol</button>
+          </div>
+          <p id="error" class="error" role="alert"></p>
+        </form>
+      </section>
+      <section class="panel result" aria-labelledby="result-title">
+        <div class="forecast-hero" id="forecast-hero" data-phase="day">
+          <div class="result-heading">
+            <p id="result-direction" class="forecast-route" hidden></p>
+            <p class="result-scope" id="result-scope" hidden>Na viagem inteira</p>
+            <h2 id="result-title" aria-live="polite">Sol nas janelas</h2>
+            <p id="result-advantage" class="result-advantage" aria-live="polite" hidden></p>
+            <p id="summary">Calcule sua viagem para ver o sol em cada lado.</p>
+            <div class="result-time-actions" id="result-time-actions"></div>
+          </div>
+          <div class="minutes" id="trip-minutes" aria-label="Minutos de sol na viagem inteira" hidden>
+            <div><span>Esquerda</span><strong id="left"></strong></div>
+            <div><span>Direita</span><strong id="right"></strong></div>
+          </div>
+          <figure class="bus-view" id="scene">
+            <canvas id="bus" width="320" height="180" role="img" aria-label="David embarcando no ônibus em pixel art."></canvas>
+            <figcaption id="scene-note" aria-live="polite">Embarque na linha 7710</figcaption>
+          </figure>
+          <details class="avatar-picker">
+            <summary>Trocar personagem</summary>
+            <div class="avatar-options" role="group" aria-label="Personagem da viagem">
+              <button type="button" data-avatar="david" aria-pressed="true">
+                <canvas width="21" height="32" aria-hidden="true"></canvas>
+                <span>David</span>
+              </button>
+              <button type="button" data-avatar="lucy" aria-pressed="false">
+                <canvas width="21" height="32" aria-hidden="true"></canvas>
+                <span>Lucy</span>
+              </button>
+            </div>
+          </details>
+          <p id="weather" class="weather" aria-live="polite" hidden></p>
+        </div>
+        <div id="details" hidden>
+          <details id="timeline" class="timeline">
+            <summary><span class="pixel-icon time-icon" aria-hidden="true"></span>Ver trechos</summary>
+            <ol id="segments" class="forecast-hours" aria-label="Sol ao longo do trajeto"></ol>
+            <div class="scene-nav" role="group" aria-label="Navegar pelos trechos">
+              <button type="button" id="previous-segment">Anterior</button>
+              <button type="button" id="next-segment">Próximo</button>
+            </div>
+          </details>
+          <details id="map-panel" class="map-panel">
+            <summary><span class="pixel-icon map-icon" aria-hidden="true"></span>Ver mapa</summary>
+            <div id="trip-map" class="trip-map" role="region" aria-label="Mapa do itinerário"></div>
+            <p id="map-status" class="map-status" role="status"></p>
+            <p id="map-segment" class="map-segment"></p>
+            <p class="map-legend"><span class="boarding-marker">Embarque</span><span class="arrival-marker">Desembarque</span><span class="highlight-marker">Trecho selecionado</span></p>
+            <p id="map-note" class="map-note" hidden>Traçado aproximado entre as paradas.</p>
+          </details>
+          <p id="method" class="method"></p>
+        </div>
+      </section>
+    </div>
+    <footer><a href="https://open-meteo.com/">Previsão por Open-Meteo</a> e <a href="https://github.com/mourner/suncalc">cálculo solar por SunCalc</a>.</footer>
+  </main>
+  <script type="module" src="app.mjs"></script>
+  <script type="module" src="install.mjs"></script>
+</body>
+</html>
