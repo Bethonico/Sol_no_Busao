@@ -37,9 +37,9 @@
         </div>
         <form id="trip">
           <div class="bus-fields">
-            <label>Rede<select id="network" required></select></label>
-            <label>Linha<select id="line" required></select></label>
-            <label>Sentido<select id="variant" required></select></label>
+            <label>Rede<span class="bus-select"><select id="network" required></select><span class="bus-selection" aria-hidden="true"></span></span></label>
+            <label>Linha<span class="bus-select"><select id="line" required></select><span class="bus-selection" aria-hidden="true"></span></span></label>
+            <label>Sentido<span class="bus-select"><select id="variant" required></select><span class="bus-selection" aria-hidden="true"></span></span></label>
           </div>
           <div class="stops" role="group" aria-label="Paradas da viagem">
             <details class="stop-picker" id="from" name="stop-picker">
@@ -89,7 +89,7 @@
           <div class="result-heading">
             <p id="result-direction" class="forecast-route" hidden></p>
             <p class="result-scope" id="result-scope" hidden>Na viagem inteira</p>
-            <h2 id="result-title" aria-live="polite">Sol nas janelas</h2>
+            <h2 id="result-title" aria-live="polite" tabindex="-1">Sol nas janelas</h2>
             <p id="result-advantage" class="result-advantage" aria-live="polite" hidden></p>
             <p id="summary">Calcule sua viagem para ver o sol em cada lado.</p>
             <div class="result-time-actions" id="result-time-actions"></div>

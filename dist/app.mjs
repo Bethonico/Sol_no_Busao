@@ -8,6 +8,7 @@ import {createTripMap} from './trip-map.mjs';
 const element = id => document.getElementById(id);
 const [network, line, variant, date, time, submit] =
   ['network', 'line', 'variant', 'date', 'time', 'submit'].map(element);
+const busSelects = [network, line, variant];
 const from = createStopPicker(element('from'), () => {
   selectDestination(to.index);
   stopsChanged();
@@ -189,6 +190,9 @@ function resetResult() {
 }
 
 async function loadRoute() {
+  for (const select of busSelects) {
+    select.nextElementSibling.textContent = select.selectedOptions[0]?.text ?? '';
+  }
   setReady(false);
   element('favorite-status').textContent = '';
   updateFavoriteAction();
@@ -552,7 +556,10 @@ function render(departure, result, timing, first, last, reveal) {
   }
   element('details').hidden = false;
   moveTimeActions(element('result-time-actions'));
-  if (reveal && matchMedia('(max-width: 43rem)').matches) scrollTo(element('result-title'));
+  if (reveal && matchMedia('(max-width: 43rem)').matches) {
+    element('result-title').focus({preventScroll: true});
+    scrollTo(forecastHero);
+  }
 }
 
 function setDeparture(value) {
